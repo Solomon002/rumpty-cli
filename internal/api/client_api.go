@@ -80,6 +80,7 @@ type ClientAPI interface {
 	AttachFirewallPolicy(ctx context.Context, workspace, policyUID string, req FirewallAttachRequest) (FirewallAttachResult, error)
 	DetachFirewallPolicy(ctx context.Context, workspace, policyUID, attachmentUID string) error
 	ListVolumes(ctx context.Context, workspace string) ([]Volume, error)
+	GetVolume(ctx context.Context, workspace, uid string) (Volume, error)
 	CreateVolume(ctx context.Context, workspace string, req CreateVolumeRequest) (VolumeOperationResult, error)
 	DeleteVolume(ctx context.Context, workspace, uid string) (VolumeOperationResult, error)
 	ListWorkspaceMembers(ctx context.Context, workspaceUID, workspaceSlug string) ([]WorkspaceMember, error)

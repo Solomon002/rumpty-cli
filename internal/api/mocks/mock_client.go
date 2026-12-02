@@ -650,6 +650,21 @@ func (mr *MockClientAPIMockRecorder) GetVMCurrentMetrics(ctx, workspace, vmUID a
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetVMCurrentMetrics", reflect.TypeOf((*MockClientAPI)(nil).GetVMCurrentMetrics), ctx, workspace, vmUID)
 }
 
+// GetVolume mocks base method.
+func (m *MockClientAPI) GetVolume(ctx context.Context, workspace, uid string) (api.Volume, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetVolume", ctx, workspace, uid)
+	ret0, _ := ret[0].(api.Volume)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetVolume indicates an expected call of GetVolume.
+func (mr *MockClientAPIMockRecorder) GetVolume(ctx, workspace, uid any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetVolume", reflect.TypeOf((*MockClientAPI)(nil).GetVolume), ctx, workspace, uid)
+}
+
 // InviteWorkspaceMember mocks base method.
 func (m *MockClientAPI) InviteWorkspaceMember(ctx context.Context, workspaceUID, workspaceSlug string, req api.InviteWorkspaceMemberRequest) (api.WorkspaceInvitation, error) {
 	m.ctrl.T.Helper()

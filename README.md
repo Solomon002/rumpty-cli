@@ -114,7 +114,7 @@ Add `--watch` to keep syncing as files change, or `--daemon` to do the same in a
 | `api-key` | Create, list and revoke API keys |
 | `bucket objects` | List, download or delete objects in a bucket |
 | `firewall` | List (`ls`) policies and view (`get`) one with its rules and attachments; both support `-o json`. Also create and delete policies, and manage their rules and attachments |
-| `volume` | Create, delete, attach and detach volumes |
+| `volume` | List (`ls`) volumes with what each is attached to; view (`get`) one volume's details and disk usage; both support `-o json`. Also create, delete, attach and detach volumes |
 | `k8s` | List (`ls`) clusters with status badges and a count in interactive terminals; view (`get`) cluster details; both support `-o json`. Also create and delete clusters and fetch kubeconfigs |
 | `deploy` | List deployments (`ls`) and their runs (`runs`); show build logs or app output (`logs`, `-f`, `--app`); manage variables (`env ls/set/unset`); `redeploy`, `rollback` and `restart` |
 | `completion` | Generate shell autocompletion script |
