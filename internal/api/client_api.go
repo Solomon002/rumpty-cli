@@ -36,7 +36,10 @@ type ClientAPI interface {
 	RemoveLoadBalancerTarget(ctx context.Context, workspace, uid, vmUID, idempotency string) (LoadBalancerOperationResult, error)
 	GetOperation(ctx context.Context, workspace, operationID string) (Operation, error)
 	ListDeployments(ctx context.Context, workspace string) ([]Deployment, error)
+	GetDeployment(ctx context.Context, workspace, uid string) (Deployment, error)
 	ListDeploymentRuns(ctx context.Context, workspace, deploymentUID string) ([]DeploymentRun, error)
+	ListRecentDeploymentRuns(ctx context.Context, workspace, deploymentUID string, limit int) ([]DeploymentRun, error)
+	GetDeploymentActivity(ctx context.Context, workspace, deploymentUID string, days int) ([]DeploymentActivityDay, error)
 	ListDeploymentRunLogs(ctx context.Context, workspace, deploymentUID, runUID string) ([]DeploymentLogLine, error)
 	GetDeploymentRun(ctx context.Context, workspace, deploymentUID, runUID string) (DeploymentRun, error)
 	StreamDeploymentRunLogs(ctx context.Context, workspace, deploymentUID, runUID string, onLine func(DeploymentLogLine)) error
