@@ -63,6 +63,8 @@ type ClientAPI interface {
 	PollDeviceToken(ctx context.Context, deviceCode string) (DeviceAuthPollResponse, error)
 	IssueSSHCert(ctx context.Context, workspace string, req CertRequest) (CertResponse, error)
 	ListInvoices(ctx context.Context) ([]Invoice, error)
+	GetWallet(ctx context.Context) (Wallet, error)
+	GetBillingSummary(ctx context.Context) (BillingSummary, error)
 	AddSSHKey(ctx context.Context, workspace string, req AddSSHKeyRequest) (SSHKey, error)
 	ListSSHKeys(ctx context.Context, workspace string) ([]SSHKey, error)
 	DeleteSSHKey(ctx context.Context, workspace, uid string) error

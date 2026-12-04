@@ -515,6 +515,21 @@ func (mr *MockClientAPIMockRecorder) ExposeVMApp(ctx, workspace, vmUID, req, ide
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ExposeVMApp", reflect.TypeOf((*MockClientAPI)(nil).ExposeVMApp), ctx, workspace, vmUID, req, idempotency)
 }
 
+// GetBillingSummary mocks base method.
+func (m *MockClientAPI) GetBillingSummary(ctx context.Context) (api.BillingSummary, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetBillingSummary", ctx)
+	ret0, _ := ret[0].(api.BillingSummary)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetBillingSummary indicates an expected call of GetBillingSummary.
+func (mr *MockClientAPIMockRecorder) GetBillingSummary(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBillingSummary", reflect.TypeOf((*MockClientAPI)(nil).GetBillingSummary), ctx)
+}
+
 // GetCluster mocks base method.
 func (m *MockClientAPI) GetCluster(ctx context.Context, workspace, uid string) (api.Cluster, error) {
 	m.ctrl.T.Helper()
@@ -693,6 +708,21 @@ func (m *MockClientAPI) GetVolume(ctx context.Context, workspace, uid string) (a
 func (mr *MockClientAPIMockRecorder) GetVolume(ctx, workspace, uid any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetVolume", reflect.TypeOf((*MockClientAPI)(nil).GetVolume), ctx, workspace, uid)
+}
+
+// GetWallet mocks base method.
+func (m *MockClientAPI) GetWallet(ctx context.Context) (api.Wallet, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetWallet", ctx)
+	ret0, _ := ret[0].(api.Wallet)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetWallet indicates an expected call of GetWallet.
+func (mr *MockClientAPIMockRecorder) GetWallet(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetWallet", reflect.TypeOf((*MockClientAPI)(nil).GetWallet), ctx)
 }
 
 // InviteWorkspaceMember mocks base method.
