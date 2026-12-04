@@ -39,7 +39,7 @@ func Show(ctx context.Context, rt *app.Runtime, format term.OutputFormat) error 
 	field := func(label, value string) {
 		fmt.Fprintf(w, "%-16s%s\n", label+":", value)
 	}
-	field("Balance", fmt.Sprintf("%s %.2f", wallet.DisplayCurrency, float64(wallet.DisplayBalanceMinor)/100))
+	field("Balance", term.Amount(wallet.DisplayCurrency, float64(wallet.DisplayBalanceMinor)/100))
 	field("Billing cycle", cycleText(&summary.CurrentCycle))
 	field("Charges so far", money(summary.TotalAmountMicros, &summary))
 	field("Current rate", rateText(&summary))
@@ -49,12 +49,9 @@ func Show(ctx context.Context, rt *app.Runtime, format term.OutputFormat) error 
 		table := term.NewTable(w, "BILLABLE NOW", "PLAN", "COUNT", "HOURLY", "MONTHLY")
 		for i := range summary.CurrentResources {
 			c := &summary.CurrentResources[i]
-			name := c.PlanName
-			if name == "" {
-				name = c.PlanSlug
-			}
-			table.Row(c.ResourceType, name, fmt.Sprint(c.ResourceCount),
-				hourlyMoney(c.HourlyAmountMicros, &summary), money(c.MonthlyAmountCents*10_000, &summary))
+			hourly, monthly := prices(c.ResourceType, c.HourlyAmountMicros, c.MonthlyAmountCents*10_000, &summary)
+			table.Row(label(c.ResourceType), planLabel(c.ResourceType, c.PlanSlug, c.PlanName),
+				term.Thousands(int64(c.ResourceCount)), hourly, monthly)
 		}
 		if err := table.Render(); err != nil {
 			return err
@@ -66,7 +63,7 @@ func Show(ctx context.Context, rt *app.Runtime, format term.OutputFormat) error 
 		table := term.NewTable(w, "THIS CYCLE", "METRIC", "USAGE", "CHARGED")
 		for i := range summary.Breakdown {
 			b := &summary.Breakdown[i]
-			table.Row(b.ResourceType, b.Metric, quantity(b.Quantity)+" "+b.Unit, money(b.AmountMicros, &summary))
+			table.Row(label(b.ResourceType), b.Metric, quantity(b.Quantity)+" "+label(b.Unit), money(b.AmountMicros, &summary))
 		}
 		if err := table.Render(); err != nil {
 			return err
@@ -78,7 +75,7 @@ func Show(ctx context.Context, rt *app.Runtime, format term.OutputFormat) error 
 		table := term.NewTable(w, "FREE ALLOWANCE", "PLAN", "USED", "INCLUDED", "REMAINING")
 		for i := range summary.FreeAllowances {
 			a := &summary.FreeAllowances[i]
-			table.Row(a.ResourceType, a.PlanName, fmt.Sprint(a.Used), fmt.Sprint(a.Included), fmt.Sprint(a.Remaining))
+			table.Row(label(a.ResourceType), a.PlanName, term.Thousands(a.Used), term.Thousands(a.Included), term.Thousands(a.Remaining))
 		}
 		if err := table.Render(); err != nil {
 			return err
@@ -101,42 +98,52 @@ func rateText(s *api.BillingSummary) string {
 	if s.CurrentResourceCount == 0 {
 		return "nothing billable right now"
 	}
+	count := term.Plural(s.CurrentResourceCount, "resource", "resources")
+	if s.CurrentHourlyAmountMicros == 0 && s.CurrentMonthlyAmountCents == 0 {
+		kind := "free"
+		if allStorage(s.CurrentResources) {
+			kind = "by usage"
+		}
+		return fmt.Sprintf("%s (%s)", kind, count)
+	}
 	return fmt.Sprintf("%s/hour, %s/month (%s)",
-		hourlyMoney(s.CurrentHourlyAmountMicros, s),
-		money(s.CurrentMonthlyAmountCents*10_000, s),
-		term.Plural(s.CurrentResourceCount, "resource", "resources"))
+		money(s.CurrentHourlyAmountMicros, s), money(s.CurrentMonthlyAmountCents*10_000, s), count)
+}
+
+func allStorage(rs []api.CurrentResources) bool {
+	for i := range rs {
+		if !storageTypes[rs[i].ResourceType] {
+			return false
+		}
+	}
+	return len(rs) > 0
 }
 
 // money formats an amount held in micros of the base currency (USD) in the
-// currency to display. Small hourly rates keep four decimals, anything above
-// a cent keeps two.
+// currency to display.
 func money(micros int64, s *api.BillingSummary) string {
 	rate := s.ExchangeRate
 	if rate == 0 {
 		rate = 1
 	}
-	major := float64(micros) / 1e6 * rate
-	if major != 0 && math.Abs(major) < 0.01 {
-		return fmt.Sprintf("%s %.4f", s.DisplayCurrency, major)
-	}
-	return fmt.Sprintf("%s %.2f", s.DisplayCurrency, major)
+	return term.Amount(s.DisplayCurrency, float64(micros)/1e6*rate)
 }
 
-// hourlyMoney formats an hourly rate. Rates are a fraction of a cent, so they
-// always keep four decimals.
-func hourlyMoney(micros int64, s *api.BillingSummary) string {
-	rate := s.ExchangeRate
-	if rate == 0 {
-		rate = 1
+// prices formats the hourly and monthly price of a row. When both are zero
+// they read "free", or "by usage" for storage.
+func prices(resourceType string, hourlyMicros, monthlyMicros int64, s *api.BillingSummary) (hourly, monthly string) {
+	if hourlyMicros == 0 && monthlyMicros == 0 {
+		l := priceLabel(resourceType)
+		return l, l
 	}
-	return fmt.Sprintf("%s %.4f", s.DisplayCurrency, float64(micros)/1e6*rate)
+	return money(hourlyMicros, s), money(monthlyMicros, s)
 }
 
-// quantity formats a usage amount. A small amount such as 0.0006 gb_month
-// keeps four decimals instead of rounding to 0.00.
+// quantity formats a usage amount. A small amount such as 0.0006 keeps four
+// decimals instead of rounding to 0.00.
 func quantity(q float64) string {
 	if q != 0 && math.Abs(q) < 0.01 {
-		return fmt.Sprintf("%.4f", q)
+		return term.Decimal(q, 4)
 	}
-	return fmt.Sprintf("%.2f", q)
+	return term.Decimal(q, 2)
 }

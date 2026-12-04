@@ -68,8 +68,8 @@ func TestShow_printsBalanceCycleAndUsage(t *testing.T) {
 		"Charges so far: USD 5.87",
 		"Current rate:   USD 0.0140/hour, USD 10.20/month (1 resource)",
 		"BILLABLE NOW", "Small", "USD 0.0140", "USD 10.20",
-		"THIS CYCLE", "vm", "runtime", "420.04 hour",
-		"FREE ALLOWANCE", "inference", "AI inference tokens", "15230", "1000000", "984770",
+		"THIS CYCLE", "VM", "runtime", "420.04 hours",
+		"FREE ALLOWANCE", "AI inference", "AI inference tokens", "15,230", "1,000,000", "984,770",
 	} {
 		assert.Contains(t, s, want)
 	}
@@ -85,8 +85,8 @@ func TestShow_showsDisplayCurrency(t *testing.T) {
 	rt, out := newShowRuntime(mock)
 
 	require.NoError(t, billing.Show(context.Background(), rt, term.OutputTable))
-	assert.Contains(t, out.String(), "Balance:        NGN 37200.00")
-	assert.Contains(t, out.String(), "Charges so far: NGN 8803.80")
+	assert.Contains(t, out.String(), "Balance:        NGN 37,200.00")
+	assert.Contains(t, out.String(), "Charges so far: NGN 8,803.80")
 }
 
 func TestShow_nothingBillable(t *testing.T) {
@@ -153,5 +153,5 @@ func TestShow_smallUsageKeepsPrecision(t *testing.T) {
 	rt, out := newShowRuntime(mock)
 
 	require.NoError(t, billing.Show(context.Background(), rt, term.OutputTable))
-	assert.Contains(t, out.String(), "0.0006 gb_month")
+	assert.Contains(t, out.String(), "0.0006 GB-month")
 }
