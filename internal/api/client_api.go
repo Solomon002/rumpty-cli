@@ -116,6 +116,8 @@ type ClientAPI interface {
 	GetDatabase(ctx context.Context, workspace, dbUID string) (Database, error)
 	GetDatabaseCredentials(ctx context.Context, workspace, dbUID string) (DatabaseCredentials, error)
 	RunDatabaseQuery(ctx context.Context, workspace, dbUID, statement string, redisDB int) (DatabaseQueryResult, error)
+	ListDatabasePlans(ctx context.Context) ([]DatabasePlan, error)
+	ResizeDatabase(ctx context.Context, workspace, dbUID, planSlug, idempotency string) (DatabaseOperationResult, error)
 }
 
 var _ ClientAPI = (*Client)(nil)
