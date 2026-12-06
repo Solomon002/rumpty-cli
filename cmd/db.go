@@ -25,6 +25,7 @@ func newDBCmd(rt *app.Runtime) *cobra.Command {
 
 	cmd.AddCommand(newDBDeleteCmd(rt))
 	cmd.AddCommand(newDBInfoCmd(rt))
+	cmd.AddCommand(newDBQueryCmd(rt))
 	cmd.AddCommand(newDBSnapshotCmd(rt))
 	return cmd
 }
@@ -70,6 +71,37 @@ func newDBInfoCmd(rt *app.Runtime) *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&showPassword, "show-password", false, "Include the password and connection strings")
+	addOutputFlag(cmd, &output)
+	return cmd
+}
+
+func newDBQueryCmd(rt *app.Runtime) *cobra.Command {
+	var output string
+	var redisDB int
+	cmd := &cobra.Command{
+		Use:   "query <db> <statement>",
+		Short: "Run a read-only query and print the result as a table",
+		Long: `Run one read-only statement against a database and print the result as a table.
+
+For PostgreSQL and MySQL the statement is one SQL statement. For Redis it is one command line, such as "GET greeting". Writes are refused by the server, a statement may take at most 15 seconds, and at most 500 rows come back. A result that was cut off says so.
+
+This needs a role that can read secrets (owner, admin or developer).`,
+		Example: `  rumpty db query prod-db "SELECT id, total_cents FROM orders ORDER BY created_at DESC LIMIT 5"
+  rumpty db query prod-db "SELECT count(*) FROM users" -o json
+  rumpty db query cache "GET greeting" --redis-db 2`,
+		Args: exactArgs(2, "need a database name and a query"),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			format, err := outputFormat(output)
+			if err != nil {
+				return err
+			}
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return db.Query(cmd.Context(), rt, args[0], args[1], redisDB, format)
+		},
+	}
+	cmd.Flags().IntVar(&redisDB, "redis-db", 0, "Redis logical database, 0 to 15 (ignored for SQL databases)")
 	addOutputFlag(cmd, &output)
 	return cmd
 }
