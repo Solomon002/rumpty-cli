@@ -1515,6 +1515,21 @@ func (mr *MockClientAPIMockRecorder) RollbackDeployment(ctx, workspace, deployme
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RollbackDeployment", reflect.TypeOf((*MockClientAPI)(nil).RollbackDeployment), ctx, workspace, deploymentUID, runUID, idempotency)
 }
 
+// RunDatabaseQuery mocks base method.
+func (m *MockClientAPI) RunDatabaseQuery(ctx context.Context, workspace, dbUID, statement string, redisDB int) (api.DatabaseQueryResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RunDatabaseQuery", ctx, workspace, dbUID, statement, redisDB)
+	ret0, _ := ret[0].(api.DatabaseQueryResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RunDatabaseQuery indicates an expected call of RunDatabaseQuery.
+func (mr *MockClientAPIMockRecorder) RunDatabaseQuery(ctx, workspace, dbUID, statement, redisDB any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RunDatabaseQuery", reflect.TypeOf((*MockClientAPI)(nil).RunDatabaseQuery), ctx, workspace, dbUID, statement, redisDB)
+}
+
 // SetDeploymentEnvVar mocks base method.
 func (m *MockClientAPI) SetDeploymentEnvVar(ctx context.Context, workspace, deploymentUID string, req api.SetDeploymentEnvVarRequest) (api.DeploymentEnvVar, error) {
 	m.ctrl.T.Helper()
