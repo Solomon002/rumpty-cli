@@ -6,6 +6,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"unicode"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -177,4 +178,147 @@ func TestQuery_apiErrorNamesTheDatabase(t *testing.T) {
 	assert.Contains(t, err.Error(), "query prod-db")
 	assert.Contains(t, err.Error(), "the data viewer is read-only")
 	assert.NotContains(t, out.String(), "rows")
+}
+
+// queryOutput runs a query that returns res and gives back what was printed.
+func queryOutput(t *testing.T, res *api.DatabaseQueryResult, format term.OutputFormat) string {
+	t.Helper()
+	mock := mocks.NewMockClientAPI(gomock.NewController(t))
+	mock.EXPECT().ListDatabases(gomock.Any(), "prod-team").Return([]api.Database{testDatabase()}, nil)
+	mock.EXPECT().RunDatabaseQuery(gomock.Any(), "prod-team", "db-1", gomock.Any(), 0).Return(*res, nil)
+
+	rt, out := newDeleteRuntime(t, mock, strings.NewReader(""))
+	require.NoError(t, db.Query(context.Background(), rt, "prod-db", "SELECT 1", 0, format))
+	return out.String()
+}
+
+// requireNothingThatCanChangeTheTerminal fails if s holds any control
+// character other than the line breaks between rows, or any character that
+// reorders text.
+func requireNothingThatCanChangeTheTerminal(t *testing.T, s string) {
+	t.Helper()
+	for _, r := range s {
+		if r == '\n' {
+			continue
+		}
+		require.Falsef(t, unicode.IsControl(r), "output has the control character %U: %q", r, s)
+		require.Falsef(t, (r >= 0x202A && r <= 0x202E) || (r >= 0x2066 && r <= 0x2069) || r == 0x2028 || r == 0x2029,
+			"output has the text direction character %U: %q", r, s)
+	}
+}
+
+func oneCell(value string) *api.DatabaseQueryResult {
+	return &api.DatabaseQueryResult{
+		Columns:  []api.DatabaseQueryColumn{{Name: "v", Type: "text"}},
+		Rows:     [][]*string{{strp(value)}},
+		RowCount: 1,
+	}
+}
+
+func TestQuery_colourAndBeepInAValueAreShownNotObeyed(t *testing.T) {
+	// SELECT E'safe\x1b[31mRED\x1b[0m\x07end' AS v
+	s := queryOutput(t, oneCell("safe\x1b[31mRED\x1b[0m\x07end"), term.OutputTable)
+	assert.Contains(t, s, `safe\x1b[31mRED\x1b[0m\x07end`)
+	requireNothingThatCanChangeTheTerminal(t, s)
+}
+
+func TestQuery_otherControlCharactersAreEscaped(t *testing.T) {
+	cases := map[string]string{
+		"nul":                  "a\x00b",
+		"backspace":            "a\x08b",
+		"form feed":            "a\x0cb",
+		"vertical tab":         "a\x0bb",
+		"delete":               "a\x7fb",
+		"c1 control sequence":  "a\u009bb", // CSI, which some terminals obey in UTF-8
+		"c1 next line":         "a\u0085b",
+		"carriage return":      "a\rb",
+		"tab":                  "a\tb",
+		"line feed":            "a\nb",
+		"carriage return+feed": "a\r\nb",
+	}
+	want := map[string]string{
+		"nul":                  `a\x00b`,
+		"backspace":            `a\x08b`,
+		"form feed":            `a\x0cb`,
+		"vertical tab":         `a\x0bb`,
+		"delete":               `a\x7fb`,
+		"c1 control sequence":  `a\x9bb`,
+		"c1 next line":         `a\x85b`,
+		"carriage return":      `a\rb`,
+		"tab":                  `a\tb`,
+		"line feed":            `a\nb`,
+		"carriage return+feed": `a\r\nb`,
+	}
+	for name, value := range cases {
+		t.Run(name, func(t *testing.T) {
+			s := queryOutput(t, oneCell(value), term.OutputTable)
+			assert.Contains(t, s, want[name])
+			requireNothingThatCanChangeTheTerminal(t, s)
+		})
+	}
+}
+
+func TestQuery_textDirectionAndLineSeparatorsAreEscaped(t *testing.T) {
+	// Built from code points so the source has no invisible characters:
+	// right-to-left override, left-to-right isolate, line separator and
+	// right-to-left mark.
+	value := "abc" + string(rune(0x202e)) + "def" + string(rune(0x2066)) + "g" + string(rune(0x2028)) + "h" + string(rune(0x200f)) + "i"
+	s := queryOutput(t, oneCell(value), term.OutputTable)
+	assert.Contains(t, s, "abc"+`\`+"u202edef"+`\`+"u2066g"+`\`+"u2028h"+`\`+"u200fi")
+	requireNothingThatCanChangeTheTerminal(t, s)
+}
+
+func TestQuery_columnNamesAndCommandTagAreEscapedToo(t *testing.T) {
+	res := &api.DatabaseQueryResult{
+		Columns:  []api.DatabaseQueryColumn{{Name: "id\x1b[31m", Type: "int4"}, {Name: "n\x07ame", Type: "text"}},
+		Rows:     [][]*string{{strp("1"), strp("x")}},
+		RowCount: 1,
+	}
+	s := queryOutput(t, res, term.OutputTable)
+	assert.Contains(t, s, `id\x1b[31m`)
+	assert.Contains(t, s, `n\x07ame`)
+	requireNothingThatCanChangeTheTerminal(t, s)
+
+	tag := queryOutput(t, &api.DatabaseQueryResult{Command: "SET\x1b[2J\x07"}, term.OutputTable)
+	assert.Equal(t, "SET\\x1b[2J\\x07\n", tag)
+}
+
+func TestQuery_anEscapeIsNeverCutInHalfWhenAValueIsShortened(t *testing.T) {
+	// 57 letters leave room for 2 more characters, so the 4-character \x1b
+	// must be dropped whole rather than shown as \x.
+	s := queryOutput(t, oneCell(strings.Repeat("x", 57)+"\x1b[31mtail"), term.OutputTable)
+	assert.Contains(t, s, strings.Repeat("x", 57)+"…")
+	assert.NotContains(t, s, `\x`)
+	requireNothingThatCanChangeTheTerminal(t, s)
+
+	// A value made only of escapes is shortened on whole escapes too.
+	s = queryOutput(t, oneCell(strings.Repeat("\x1b", 100)), term.OutputTable)
+	assert.Contains(t, s, strings.Repeat(`\x1b`, 14)+"…")
+	assert.NotContains(t, s, strings.Repeat(`\x1b`, 15))
+	requireNothingThatCanChangeTheTerminal(t, s)
+}
+
+func TestQuery_ordinaryTextIsLeftAlone(t *testing.T) {
+	// A family emoji is joined with zero-width joiners, which must survive.
+	zwj := string(rune(0x200d))
+	value := "héllo 日本語 😀 👨" + zwj + "👩" + zwj + "👧 — “quoted” ñ"
+	s := queryOutput(t, oneCell(value), term.OutputTable)
+	assert.Contains(t, s, value)
+}
+
+func TestQuery_jsonKeepsControlCharactersInTheData(t *testing.T) {
+	value := "safe\x1b[31mRED\x1b[0m\x07end"
+	res := oneCell(value)
+	res.Columns[0].Name = "v\x1b"
+	res.Command = "SELECT\x07"
+	s := queryOutput(t, res, term.OutputJSON)
+
+	// JSON writes the characters as \u001b, so the output itself is safe,
+	// and a script decoding it gets back exactly what the database sent.
+	requireNothingThatCanChangeTheTerminal(t, s)
+	var got api.DatabaseQueryResult
+	require.NoError(t, json.Unmarshal([]byte(s), &got))
+	assert.Equal(t, value, *got.Rows[0][0])
+	assert.Equal(t, "v\x1b", got.Columns[0].Name)
+	assert.Equal(t, "SELECT\x07", got.Command)
 }

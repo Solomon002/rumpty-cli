@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/cloverworks-hq/rumpty-cli/internal/app"
@@ -53,7 +54,7 @@ func Query(ctx context.Context, rt *app.Runtime, ref, statement string, redisDB 
 
 	if len(result.Columns) == 0 {
 		if result.Command != "" {
-			fmt.Fprintln(w, result.Command)
+			fmt.Fprintln(w, escapeControls(result.Command))
 		} else {
 			fmt.Fprintln(w, "The query ran and returned no columns.")
 		}
@@ -62,7 +63,7 @@ func Query(ctx context.Context, rt *app.Runtime, ref, statement string, redisDB 
 
 	headers := make([]string, len(result.Columns))
 	for i := range result.Columns {
-		headers[i] = result.Columns[i].Name
+		headers[i] = escapeControls(result.Columns[i].Name)
 	}
 	table := term.NewTable(w, headers...)
 	for _, row := range result.Rows {
@@ -88,13 +89,84 @@ func Query(ctx context.Context, rt *app.Runtime, ref, statement string, redisDB 
 	return nil
 }
 
-// cellText makes a value safe to show in one table cell: line breaks are
-// written as \n, and a long value is cut with an ellipsis.
-func cellText(v string) string {
-	v = strings.NewReplacer("\r\n", `\n`, "\n", `\n`, "\r", `\r`, "\t", `\t`).Replace(v)
-	if utf8.RuneCountInString(v) <= maxCellWidth {
-		return v
+// escapeRune is how one character of database text is shown. Database values
+// often come from an app's users, so a value must never be able to change the
+// terminal (colours, a beep, moving the cursor) or to hide or fake other
+// output. Line breaks and tabs are written as \n, \r and \t. Every other
+// control character, such as ESC, BEL, DEL and the C1 range, is written as
+// \xNN. The characters that reorder text or break lines (right-to-left
+// overrides and the line and paragraph separators) are written as \uNNNN.
+func escapeRune(r rune) string {
+	switch r {
+	case '\n':
+		return `\n`
+	case '\r':
+		return `\r`
+	case '\t':
+		return `\t`
 	}
-	runes := []rune(v)
-	return string(runes[:maxCellWidth-1]) + "…"
+	switch {
+	case unicode.IsControl(r):
+		return fmt.Sprintf(`\x%02x`, r)
+	case isTextDirectionOrBreak(r):
+		return fmt.Sprintf(`\u%04x`, r)
+	}
+	return string(r)
+}
+
+// isTextDirectionOrBreak reports whether r changes how the text around it is
+// laid out: the Unicode bidirectional marks and overrides, and the line and
+// paragraph separators.
+func isTextDirectionOrBreak(r rune) bool {
+	switch {
+	case r == 0x061C, r == 0x200E, r == 0x200F: // Arabic letter mark, left-to-right and right-to-left marks
+		return true
+	case r >= 0x202A && r <= 0x202E: // embeddings and overrides
+		return true
+	case r >= 0x2066 && r <= 0x2069: // isolates
+		return true
+	case r == 0x2028, r == 0x2029: // line and paragraph separators
+		return true
+	}
+	return false
+}
+
+// escaped splits v into one piece per character, each already made safe.
+// A piece is longer than one character when it is an escape such as \x1b.
+func escaped(v string) []string {
+	pieces := make([]string, 0, len(v))
+	for _, r := range v {
+		pieces = append(pieces, escapeRune(r))
+	}
+	return pieces
+}
+
+// escapeControls makes text from the database safe to print, without
+// shortening it. Use it for column names and the command tag.
+func escapeControls(v string) string {
+	return strings.Join(escaped(v), "")
+}
+
+// cellText makes a value safe to show in one table cell and cuts a long one
+// with an ellipsis. An escape such as \x1b is never cut in half.
+func cellText(v string) string {
+	pieces := escaped(v)
+	total := 0
+	for _, p := range pieces {
+		total += utf8.RuneCountInString(p)
+	}
+	if total <= maxCellWidth {
+		return strings.Join(pieces, "")
+	}
+	var b strings.Builder
+	width := 0
+	for _, p := range pieces {
+		w := utf8.RuneCountInString(p)
+		if width+w > maxCellWidth-1 {
+			break
+		}
+		b.WriteString(p)
+		width += w
+	}
+	return b.String() + "…"
 }
