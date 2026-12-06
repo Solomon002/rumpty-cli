@@ -178,6 +178,76 @@ func DeleteSnapshot(ctx context.Context, rt *app.Runtime, vmRef, snapshotRef str
 	return nil
 }
 
+func RestoreSnapshot(ctx context.Context, rt *app.Runtime, vmRef, snapshotRef string, yes bool) error {
+	if !yes && !rt.Streams.InputIsTerminal() {
+		return fmt.Errorf("refusing to restore a VM without confirmation; pass --yes to skip the prompt")
+	}
+
+	target, err := Find(ctx, rt, vmRef)
+	if err != nil {
+		return err
+	}
+	workspace := strings.TrimSpace(rt.Config.Workspace)
+	snapshots, err := rt.API().ListVMSnapshots(ctx, workspace, target.UID)
+	if err != nil {
+		return fmt.Errorf("list snapshots for %s: %w", target.Slug, err)
+	}
+	snapshot, err := findSnapshot(snapshots, snapshotRef, target.Slug)
+	if err != nil {
+		return err
+	}
+	label := snapshotName(snapshot)
+	if snapshot.Status != "available" {
+		return fmt.Errorf("snapshot %q of %s must be available to restore (status: %s)", label, target.Slug, orDash(snapshot.Status))
+	}
+
+	progress := rt.ErrOut()
+	if !yes {
+		confirmed, err := term.Confirm(rt.Streams.In, progress,
+			fmt.Sprintf("Restore %s from snapshot %q? Changes made to its disk after the snapshot will be lost", target.Slug, label))
+		if err != nil {
+			return err
+		}
+		if !confirmed {
+			fmt.Fprintln(progress, term.Muted(progress, "Cancelled"))
+			return nil
+		}
+	}
+
+	started := time.Now()
+	spin := term.StartSpinner(progress, "Restoring "+target.Slug)
+	defer spin.Stop()
+	result, err := rt.API().RestoreVMSnapshot(ctx, workspace, target.UID, snapshot.UID, api.NewIdempotencyKey())
+	if err != nil {
+		return fmt.Errorf("restore %s from snapshot %q: %w", target.Slug, label, err)
+	}
+	opID := strings.TrimSpace(result.OperationID)
+	if opID == "" {
+		return fmt.Errorf("restore %s from snapshot %q: response did not include an operation ID", target.Slug, label)
+	}
+	wait := operationWait{
+		timeout: fmt.Errorf("timed out waiting for restore of %s (operation %s)", target.Slug, opID),
+		failed:  fmt.Errorf("failed to restore %s from snapshot %q (operation %s)", target.Slug, label, opID),
+		maxWait: lifecyclePollTimeout,
+	}
+	switch strings.ToLower(strings.TrimSpace(result.Status)) {
+	case "failed":
+		return wait.failed
+	case "succeeded":
+	default:
+		spin.Update("Waiting for restore of " + target.Slug)
+		if err := waitForOperation(ctx, rt, opID, wait); err != nil {
+			return err
+		}
+	}
+
+	spin.Stop()
+	out := rt.Streams.Out
+	_, err = fmt.Fprintln(out, term.Success(out, fmt.Sprintf("Restored %s from snapshot %q", target.Slug, label)+
+		term.Muted(out, " ("+term.Elapsed(time.Since(started))+")")))
+	return err
+}
+
 // findSnapshot picks the snapshot whose uid, slug or name is ref. A name that
 // several snapshots share is ambiguous, so the uid is asked for instead.
 func findSnapshot(snapshots []api.VMSnapshot, ref, vmSlug string) (*api.VMSnapshot, error) {

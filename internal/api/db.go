@@ -57,3 +57,28 @@ func (c *Client) DeleteDatabase(ctx context.Context, workspace, uid, idempotency
 	err := c.deleteWithOptions(ctx, dbPath(uid), &data, workspaceRequestOptions(workspace, idempotency))
 	return data, err
 }
+
+// GetDatabase returns one database.
+func (c *Client) GetDatabase(ctx context.Context, workspace, uid string) (Database, error) {
+	var data Database
+	err := c.getWithOptions(ctx, dbPath(uid), &data, workspaceRequestOptions(workspace, ""))
+	return data, err
+}
+
+// DatabaseCredentials are a database's secrets. Treat the connection strings
+// like the password itself: they embed it in plain text.
+type DatabaseCredentials struct {
+	Username                 string `json:"username"`
+	Password                 string `json:"password"` //nolint:gosec // mirrors the API credentials response; carrying the password is the point of this endpoint
+	ConnectionString         string `json:"connection_string"`
+	InternalConnectionString string `json:"internal_connection_string,omitempty"`
+	CACertificate            string `json:"ca_certificate,omitempty"`
+}
+
+// GetDatabaseCredentials returns the database's secrets. Requires the secrets
+// read permission (owner, admin or developer); viewers get 403.
+func (c *Client) GetDatabaseCredentials(ctx context.Context, workspace, uid string) (DatabaseCredentials, error) {
+	var data DatabaseCredentials
+	err := c.getWithOptions(ctx, dbPath(uid)+"/credentials", &data, workspaceRequestOptions(workspace, ""))
+	return data, err
+}

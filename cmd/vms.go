@@ -43,6 +43,7 @@ func newVMsCmd(rt *app.Runtime) *cobra.Command {
 		newVMLifecycleCmd(rt, "reboot", "Reboot a VM", vm.Reboot),
 		newVMDeleteCmd(rt),
 		newVMExposeCmd(rt),
+		newVMDomainCmd(rt),
 		newVMSnapshotCmd(rt),
 	)
 
@@ -102,7 +103,7 @@ func newVMSnapshotCmd(rt *app.Runtime) *cobra.Command {
 			return cmd.Help()
 		},
 	}
-	cmd.AddCommand(newVMSnapshotListCmd(rt), newVMSnapshotCreateCmd(rt), newVMSnapshotDeleteCmd(rt))
+	cmd.AddCommand(newVMSnapshotListCmd(rt), newVMSnapshotCreateCmd(rt), newVMSnapshotDeleteCmd(rt), newVMSnapshotRestoreCmd(rt))
 	return cmd
 }
 
@@ -176,6 +177,32 @@ func newVMSnapshotListCmd(rt *app.Runtime) *cobra.Command {
 		},
 	}
 	addOutputFlag(cmd, &output)
+	return cmd
+}
+
+func newVMSnapshotRestoreCmd(rt *app.Runtime) *cobra.Command {
+	var yes bool
+	cmd := &cobra.Command{
+		Use:   "restore <vm> <snapshot>",
+		Short: "Restore a VM from a snapshot and wait for it to finish",
+		Long: `Restore a VM in place from a snapshot given by name, slug or UID.
+Changes made to the VM's disk after the snapshot will be lost.
+Without a terminal, --yes is required.`,
+		Example:           "  rumpty vm snapshot restore web before-upgrade --ws acme",
+		Args:              exactArgs(2, "need a VM name and a snapshot"),
+		ValidArgsFunction: completeVMNames(rt),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			snapshotRef := strings.TrimSpace(args[1])
+			if snapshotRef == "" {
+				return config.NewUsageError("snapshot name, slug or UID is required")
+			}
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return vm.RestoreSnapshot(cmd.Context(), rt, args[0], snapshotRef, yes)
+		},
+	}
+	cmd.Flags().BoolVar(&yes, "yes", false, "Skip the confirmation prompt")
 	return cmd
 }
 

@@ -102,18 +102,29 @@ Add `--watch` to keep syncing as files change, or `--daemon` to do the same in a
 | `exec` | Run a non-interactive command on a VM |
 | `expose` / `unexpose` | Add or remove a public URL for a VM service |
 | `vm` | Manage workspace VMs: `ls`, `get`, `metrics` (supports `-o json`), `create`, `start`, `stop`, `reboot`, `delete` (asks you to type the VM name; `--yes` skips), `snapshot ls`, `snapshot create` (waits until ready), `snapshot rm` (asks first; `--yes` skips) |
+| `vm snapshot restore <vm> <snapshot>` | Restore a VM's disk in place and wait for it to finish. Prompts for confirmation. Pass `--yes` to skip the prompt or run without a terminal. |
+| `vm domain ls` | List a VM's custom domains and their verification status (supports `-o json`) |
+| `vm domain add` | Add a custom domain to a VM and print the DNS records to create (supports `-o json`) |
+| `vm domain verify` | Check a custom domain's DNS and put it live; lists the missing records if not ready |
+| `vm domain rm` | Remove a custom domain from a VM (asks to confirm; `--yes` skips it) |
+| `ops ls` | List recent operations (VM starts, deletes, domain changes) with status and age; `--limit`, `-o json` |
+| `ops get` | Show one operation (supports `-o json`) |
 | `plans` / `images` / `zones` | List the plans, OS images and zones to use with `vm create` |
 | `load-balancer` (alias `lb`) | Put several VMs behind one HTTPS address: `ls`, `get`, `create`, `update`, `delete`, `add-target`, `remove-target` |
 | `workspaces` | List workspaces you can access |
 | `mcp` | Show how to connect Cursor, Claude Code, VS Code and other AI clients to Rumpty MCP; `mcp install <client>` writes the config for you |
-| `billing invoices` | List your invoices |
+| `billing` | Show your wallet balance and this cycle's usage (supports `-o json`); `billing invoices` lists your invoices |
 | `audit ls` | Show the audit log, newest first, with `--action`, `--resource-type`, `--from`, `--to` and `--limit` filters; `--trail` shows every member's activity in a workspace (owner or admin); `-o json` for JSON |
 | `ws members` | List a workspace's members and their roles; `-o json` for JSON |
 | `ws invitations` | List or revoke pending workspace invitations |
 | `db rm` | Delete a managed database (asks for confirmation) |
+| `db info` | Show a database and its connection details (`--show-password` reveals the password) |
+| `db snapshot ls` | List a database's snapshots (supports `-o json`) |
+| `db snapshot create` | Take a snapshot of a database and wait until it is ready (`--name` to set the name) |
+| `db snapshot restore` | Restore a database from a snapshot, replacing its data (asks to confirm; `--yes` skips it) |
 | `ssh-key` | List, add or remove SSH public keys. Use `ssh-key ls` to find key UIDs for `vm create`. |
 | `api-key` | Create, list and revoke API keys |
-| `bucket objects` | List, download or delete objects in a bucket |
+| `bucket` | Manage buckets, objects and access keys: `create`, `rm`, `ls`, `objects`, `cp`, `rm-object`, `keys` |
 | `firewall` | List (`ls`) policies and view (`get`) one with its rules and attachments; both support `-o json`. Also create and delete policies, and manage their rules and attachments |
 | `volume` | List (`ls`) volumes with what each is attached to; view (`get`) one volume's details and disk usage; both support `-o json`. Also create, delete, attach and detach volumes |
 | `k8s` | List (`ls`) clusters with status badges and a count in interactive terminals; view (`get`) cluster details; both support `-o json`. Also create and delete clusters and fetch kubeconfigs |

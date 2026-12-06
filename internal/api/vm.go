@@ -80,6 +80,13 @@ func (c *Client) DeleteVMSnapshot(ctx context.Context, workspace, vmUID, snapsho
 	return data, err
 }
 
+func (c *Client) RestoreVMSnapshot(ctx context.Context, workspace, vmUID, snapshotUID, idempotency string) (VMOperationResult, error) {
+	var data VMOperationResult
+	path := vmPath(vmUID, "snapshots") + "/" + url.PathEscape(snapshotUID) + "/restore"
+	err := c.post(ctx, path, nil, &data, workspaceRequestOptions(workspace, idempotency))
+	return data, err
+}
+
 func (c *Client) CreateVM(ctx context.Context, workspace string, req *CreateVMRequest, idempotency string) (VMOperationResult, error) {
 	var data VMOperationResult
 	err := c.post(ctx, "/v1/vms", req, &data, workspaceRequestOptions(workspace, idempotency))

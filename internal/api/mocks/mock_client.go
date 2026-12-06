@@ -86,6 +86,21 @@ func (mr *MockClientAPIMockRecorder) AddSSHKey(ctx, workspace, req any) *gomock.
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddSSHKey", reflect.TypeOf((*MockClientAPI)(nil).AddSSHKey), ctx, workspace, req)
 }
 
+// AddVMCustomDomain mocks base method.
+func (m *MockClientAPI) AddVMCustomDomain(ctx context.Context, workspace, vmUID, domainName string) (api.VMCustomDomain, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "AddVMCustomDomain", ctx, workspace, vmUID, domainName)
+	ret0, _ := ret[0].(api.VMCustomDomain)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AddVMCustomDomain indicates an expected call of AddVMCustomDomain.
+func (mr *MockClientAPIMockRecorder) AddVMCustomDomain(ctx, workspace, vmUID, domainName any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddVMCustomDomain", reflect.TypeOf((*MockClientAPI)(nil).AddVMCustomDomain), ctx, workspace, vmUID, domainName)
+}
+
 // ApplyDeploymentEnv mocks base method.
 func (m *MockClientAPI) ApplyDeploymentEnv(ctx context.Context, workspace, deploymentUID, idempotency string) (api.DeploymentOperation, error) {
 	m.ctrl.T.Helper()
@@ -221,6 +236,21 @@ func (mr *MockClientAPIMockRecorder) CreateCluster(ctx, workspace, req, idempote
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateCluster", reflect.TypeOf((*MockClientAPI)(nil).CreateCluster), ctx, workspace, req, idempotency)
 }
 
+// CreateDatabaseSnapshot mocks base method.
+func (m *MockClientAPI) CreateDatabaseSnapshot(ctx context.Context, workspace, dbUID, name, idempotency string) (api.DatabaseSnapshotOperation, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateDatabaseSnapshot", ctx, workspace, dbUID, name, idempotency)
+	ret0, _ := ret[0].(api.DatabaseSnapshotOperation)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateDatabaseSnapshot indicates an expected call of CreateDatabaseSnapshot.
+func (mr *MockClientAPIMockRecorder) CreateDatabaseSnapshot(ctx, workspace, dbUID, name, idempotency any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateDatabaseSnapshot", reflect.TypeOf((*MockClientAPI)(nil).CreateDatabaseSnapshot), ctx, workspace, dbUID, name, idempotency)
+}
+
 // CreateFirewallPolicy mocks base method.
 func (m *MockClientAPI) CreateFirewallPolicy(ctx context.Context, workspace string, req api.CreateFirewallPolicyRequest) (api.FirewallPolicy, error) {
 	m.ctrl.T.Helper()
@@ -309,6 +339,20 @@ func (m *MockClientAPI) CreateVolume(ctx context.Context, workspace string, req 
 func (mr *MockClientAPIMockRecorder) CreateVolume(ctx, workspace, req any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateVolume", reflect.TypeOf((*MockClientAPI)(nil).CreateVolume), ctx, workspace, req)
+}
+
+// DeleteAssetBucket mocks base method.
+func (m *MockClientAPI) DeleteAssetBucket(ctx context.Context, workspace, bucketUID string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteAssetBucket", ctx, workspace, bucketUID)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// DeleteAssetBucket indicates an expected call of DeleteAssetBucket.
+func (mr *MockClientAPIMockRecorder) DeleteAssetBucket(ctx, workspace, bucketUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteAssetBucket", reflect.TypeOf((*MockClientAPI)(nil).DeleteAssetBucket), ctx, workspace, bucketUID)
 }
 
 // DeleteBucketObject mocks base method.
@@ -441,6 +485,21 @@ func (mr *MockClientAPIMockRecorder) DeleteVM(ctx, workspace, vmUID, idempotency
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteVM", reflect.TypeOf((*MockClientAPI)(nil).DeleteVM), ctx, workspace, vmUID, idempotency)
 }
 
+// DeleteVMCustomDomain mocks base method.
+func (m *MockClientAPI) DeleteVMCustomDomain(ctx context.Context, workspace, vmUID, domainUID, idempotency string) (api.VMOperationResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteVMCustomDomain", ctx, workspace, vmUID, domainUID, idempotency)
+	ret0, _ := ret[0].(api.VMOperationResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteVMCustomDomain indicates an expected call of DeleteVMCustomDomain.
+func (mr *MockClientAPIMockRecorder) DeleteVMCustomDomain(ctx, workspace, vmUID, domainUID, idempotency any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteVMCustomDomain", reflect.TypeOf((*MockClientAPI)(nil).DeleteVMCustomDomain), ctx, workspace, vmUID, domainUID, idempotency)
+}
+
 // DeleteVMSnapshot mocks base method.
 func (m *MockClientAPI) DeleteVMSnapshot(ctx context.Context, workspace, vmUID, snapshotUID, idempotency string) (api.VMOperationResult, error) {
 	m.ctrl.T.Helper()
@@ -515,6 +574,21 @@ func (mr *MockClientAPIMockRecorder) ExposeVMApp(ctx, workspace, vmUID, req, ide
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ExposeVMApp", reflect.TypeOf((*MockClientAPI)(nil).ExposeVMApp), ctx, workspace, vmUID, req, idempotency)
 }
 
+// GetBillingSummary mocks base method.
+func (m *MockClientAPI) GetBillingSummary(ctx context.Context) (api.BillingSummary, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetBillingSummary", ctx)
+	ret0, _ := ret[0].(api.BillingSummary)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetBillingSummary indicates an expected call of GetBillingSummary.
+func (mr *MockClientAPIMockRecorder) GetBillingSummary(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBillingSummary", reflect.TypeOf((*MockClientAPI)(nil).GetBillingSummary), ctx)
+}
+
 // GetCluster mocks base method.
 func (m *MockClientAPI) GetCluster(ctx context.Context, workspace, uid string) (api.Cluster, error) {
 	m.ctrl.T.Helper()
@@ -528,6 +602,36 @@ func (m *MockClientAPI) GetCluster(ctx context.Context, workspace, uid string) (
 func (mr *MockClientAPIMockRecorder) GetCluster(ctx, workspace, uid any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCluster", reflect.TypeOf((*MockClientAPI)(nil).GetCluster), ctx, workspace, uid)
+}
+
+// GetDatabase mocks base method.
+func (m *MockClientAPI) GetDatabase(ctx context.Context, workspace, dbUID string) (api.Database, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetDatabase", ctx, workspace, dbUID)
+	ret0, _ := ret[0].(api.Database)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetDatabase indicates an expected call of GetDatabase.
+func (mr *MockClientAPIMockRecorder) GetDatabase(ctx, workspace, dbUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetDatabase", reflect.TypeOf((*MockClientAPI)(nil).GetDatabase), ctx, workspace, dbUID)
+}
+
+// GetDatabaseCredentials mocks base method.
+func (m *MockClientAPI) GetDatabaseCredentials(ctx context.Context, workspace, dbUID string) (api.DatabaseCredentials, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetDatabaseCredentials", ctx, workspace, dbUID)
+	ret0, _ := ret[0].(api.DatabaseCredentials)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetDatabaseCredentials indicates an expected call of GetDatabaseCredentials.
+func (mr *MockClientAPIMockRecorder) GetDatabaseCredentials(ctx, workspace, dbUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetDatabaseCredentials", reflect.TypeOf((*MockClientAPI)(nil).GetDatabaseCredentials), ctx, workspace, dbUID)
 }
 
 // GetDeployment mocks base method.
@@ -695,6 +799,21 @@ func (mr *MockClientAPIMockRecorder) GetVolume(ctx, workspace, uid any) *gomock.
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetVolume", reflect.TypeOf((*MockClientAPI)(nil).GetVolume), ctx, workspace, uid)
 }
 
+// GetWallet mocks base method.
+func (m *MockClientAPI) GetWallet(ctx context.Context) (api.Wallet, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetWallet", ctx)
+	ret0, _ := ret[0].(api.Wallet)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetWallet indicates an expected call of GetWallet.
+func (mr *MockClientAPIMockRecorder) GetWallet(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetWallet", reflect.TypeOf((*MockClientAPI)(nil).GetWallet), ctx)
+}
+
 // InviteWorkspaceMember mocks base method.
 func (m *MockClientAPI) InviteWorkspaceMember(ctx context.Context, workspaceUID, workspaceSlug string, req api.InviteWorkspaceMemberRequest) (api.WorkspaceInvitation, error) {
 	m.ctrl.T.Helper()
@@ -813,6 +932,21 @@ func (m *MockClientAPI) ListClusters(ctx context.Context, workspace string) ([]a
 func (mr *MockClientAPIMockRecorder) ListClusters(ctx, workspace any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListClusters", reflect.TypeOf((*MockClientAPI)(nil).ListClusters), ctx, workspace)
+}
+
+// ListDatabaseSnapshots mocks base method.
+func (m *MockClientAPI) ListDatabaseSnapshots(ctx context.Context, workspace, dbUID string) ([]api.DatabaseSnapshot, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListDatabaseSnapshots", ctx, workspace, dbUID)
+	ret0, _ := ret[0].([]api.DatabaseSnapshot)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListDatabaseSnapshots indicates an expected call of ListDatabaseSnapshots.
+func (mr *MockClientAPIMockRecorder) ListDatabaseSnapshots(ctx, workspace, dbUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListDatabaseSnapshots", reflect.TypeOf((*MockClientAPI)(nil).ListDatabaseSnapshots), ctx, workspace, dbUID)
 }
 
 // ListDatabases mocks base method.
@@ -965,6 +1099,21 @@ func (mr *MockClientAPIMockRecorder) ListLoadBalancers(ctx, workspace any) *gomo
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListLoadBalancers", reflect.TypeOf((*MockClientAPI)(nil).ListLoadBalancers), ctx, workspace)
 }
 
+// ListOperations mocks base method.
+func (m *MockClientAPI) ListOperations(ctx context.Context, workspace string) ([]api.Operation, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListOperations", ctx, workspace)
+	ret0, _ := ret[0].([]api.Operation)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListOperations indicates an expected call of ListOperations.
+func (mr *MockClientAPIMockRecorder) ListOperations(ctx, workspace any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListOperations", reflect.TypeOf((*MockClientAPI)(nil).ListOperations), ctx, workspace)
+}
+
 // ListPlans mocks base method.
 func (m *MockClientAPI) ListPlans(ctx context.Context) ([]api.Plan, error) {
 	m.ctrl.T.Helper()
@@ -1023,6 +1172,21 @@ func (m *MockClientAPI) ListVMApps(ctx context.Context, workspace, vmUID string)
 func (mr *MockClientAPIMockRecorder) ListVMApps(ctx, workspace, vmUID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListVMApps", reflect.TypeOf((*MockClientAPI)(nil).ListVMApps), ctx, workspace, vmUID)
+}
+
+// ListVMCustomDomains mocks base method.
+func (m *MockClientAPI) ListVMCustomDomains(ctx context.Context, workspace, vmUID string) ([]api.VMCustomDomain, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListVMCustomDomains", ctx, workspace, vmUID)
+	ret0, _ := ret[0].([]api.VMCustomDomain)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListVMCustomDomains indicates an expected call of ListVMCustomDomains.
+func (mr *MockClientAPIMockRecorder) ListVMCustomDomains(ctx, workspace, vmUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListVMCustomDomains", reflect.TypeOf((*MockClientAPI)(nil).ListVMCustomDomains), ctx, workspace, vmUID)
 }
 
 // ListVMSnapshots mocks base method.
@@ -1248,6 +1412,36 @@ func (mr *MockClientAPIMockRecorder) RestartDeployment(ctx, workspace, deploymen
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RestartDeployment", reflect.TypeOf((*MockClientAPI)(nil).RestartDeployment), ctx, workspace, deploymentUID, idempotency)
 }
 
+// RestoreDatabaseSnapshot mocks base method.
+func (m *MockClientAPI) RestoreDatabaseSnapshot(ctx context.Context, workspace, dbUID, snapshotUID, idempotency string) (api.DatabaseSnapshotOperation, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RestoreDatabaseSnapshot", ctx, workspace, dbUID, snapshotUID, idempotency)
+	ret0, _ := ret[0].(api.DatabaseSnapshotOperation)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RestoreDatabaseSnapshot indicates an expected call of RestoreDatabaseSnapshot.
+func (mr *MockClientAPIMockRecorder) RestoreDatabaseSnapshot(ctx, workspace, dbUID, snapshotUID, idempotency any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RestoreDatabaseSnapshot", reflect.TypeOf((*MockClientAPI)(nil).RestoreDatabaseSnapshot), ctx, workspace, dbUID, snapshotUID, idempotency)
+}
+
+// RestoreVMSnapshot mocks base method.
+func (m *MockClientAPI) RestoreVMSnapshot(ctx context.Context, workspace, vmUID, snapshotUID, idempotency string) (api.VMOperationResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RestoreVMSnapshot", ctx, workspace, vmUID, snapshotUID, idempotency)
+	ret0, _ := ret[0].(api.VMOperationResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RestoreVMSnapshot indicates an expected call of RestoreVMSnapshot.
+func (mr *MockClientAPIMockRecorder) RestoreVMSnapshot(ctx, workspace, vmUID, snapshotUID, idempotency any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RestoreVMSnapshot", reflect.TypeOf((*MockClientAPI)(nil).RestoreVMSnapshot), ctx, workspace, vmUID, snapshotUID, idempotency)
+}
+
 // RevealDeploymentEnvVar mocks base method.
 func (m *MockClientAPI) RevealDeploymentEnvVar(ctx context.Context, workspace, deploymentUID, envUID string) (api.DeploymentEnvVar, error) {
 	m.ctrl.T.Helper()
@@ -1452,4 +1646,19 @@ func (m *MockClientAPI) UpdateWorkspaceMemberRole(ctx context.Context, workspace
 func (mr *MockClientAPIMockRecorder) UpdateWorkspaceMemberRole(ctx, workspaceUID, workspaceSlug, memberUID, role any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateWorkspaceMemberRole", reflect.TypeOf((*MockClientAPI)(nil).UpdateWorkspaceMemberRole), ctx, workspaceUID, workspaceSlug, memberUID, role)
+}
+
+// VerifyVMCustomDomain mocks base method.
+func (m *MockClientAPI) VerifyVMCustomDomain(ctx context.Context, workspace, vmUID, domainUID, idempotency string) (api.VMOperationResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "VerifyVMCustomDomain", ctx, workspace, vmUID, domainUID, idempotency)
+	ret0, _ := ret[0].(api.VMOperationResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// VerifyVMCustomDomain indicates an expected call of VerifyVMCustomDomain.
+func (mr *MockClientAPIMockRecorder) VerifyVMCustomDomain(ctx, workspace, vmUID, domainUID, idempotency any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "VerifyVMCustomDomain", reflect.TypeOf((*MockClientAPI)(nil).VerifyVMCustomDomain), ctx, workspace, vmUID, domainUID, idempotency)
 }
