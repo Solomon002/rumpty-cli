@@ -26,6 +26,7 @@ func newDBCmd(rt *app.Runtime) *cobra.Command {
 	cmd.AddCommand(newDBDeleteCmd(rt))
 	cmd.AddCommand(newDBInfoCmd(rt))
 	cmd.AddCommand(newDBQueryCmd(rt))
+	cmd.AddCommand(newDBResizeCmd(rt))
 	cmd.AddCommand(newDBSnapshotCmd(rt))
 	return cmd
 }
@@ -103,6 +104,32 @@ This needs a role that can read secrets (owner, admin or developer).`,
 	}
 	cmd.Flags().IntVar(&redisDB, "redis-db", 0, "Redis logical database, 0 to 15 (ignored for SQL databases)")
 	addOutputFlag(cmd, &output)
+	return cmd
+}
+
+func newDBResizeCmd(rt *app.Runtime) *cobra.Command {
+	var plan string
+	var yes bool
+	cmd := &cobra.Command{
+		Use:   "resize <db> --plan <plan>",
+		Short: "Move a database to another plan",
+		Long: `Move a database to another plan of the same engine. The plan is a plan name such as Seed, or its full slug.
+
+The database restarts briefly with the new CPU and memory, and billing switches to the new plan's rate straight away. Storage only grows: a plan with less storage than the database already has is refused.
+
+Without --yes it asks you to confirm, and without a terminal it refuses.`,
+		Example: `  rumpty db resize prod-db --plan Seed
+  rumpty db resize prod-db --plan database-seed-lag-1 --yes`,
+		Args: exactArgs(1, "missing database name"),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return db.Resize(cmd.Context(), rt, args[0], plan, yes)
+		},
+	}
+	cmd.Flags().StringVar(&plan, "plan", "", "Plan to move to: a name such as Seed, or its slug")
+	cmd.Flags().BoolVar(&yes, "yes", false, "Skip the confirmation prompt")
 	return cmd
 }
 

@@ -934,6 +934,21 @@ func (mr *MockClientAPIMockRecorder) ListClusters(ctx, workspace any) *gomock.Ca
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListClusters", reflect.TypeOf((*MockClientAPI)(nil).ListClusters), ctx, workspace)
 }
 
+// ListDatabasePlans mocks base method.
+func (m *MockClientAPI) ListDatabasePlans(ctx context.Context) ([]api.DatabasePlan, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListDatabasePlans", ctx)
+	ret0, _ := ret[0].([]api.DatabasePlan)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListDatabasePlans indicates an expected call of ListDatabasePlans.
+func (mr *MockClientAPIMockRecorder) ListDatabasePlans(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListDatabasePlans", reflect.TypeOf((*MockClientAPI)(nil).ListDatabasePlans), ctx)
+}
+
 // ListDatabaseSnapshots mocks base method.
 func (m *MockClientAPI) ListDatabaseSnapshots(ctx context.Context, workspace, dbUID string) ([]api.DatabaseSnapshot, error) {
 	m.ctrl.T.Helper()
@@ -1395,6 +1410,21 @@ func (m *MockClientAPI) RemoveWorkspaceMember(ctx context.Context, workspaceUID,
 func (mr *MockClientAPIMockRecorder) RemoveWorkspaceMember(ctx, workspaceUID, workspaceSlug, memberUID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RemoveWorkspaceMember", reflect.TypeOf((*MockClientAPI)(nil).RemoveWorkspaceMember), ctx, workspaceUID, workspaceSlug, memberUID)
+}
+
+// ResizeDatabase mocks base method.
+func (m *MockClientAPI) ResizeDatabase(ctx context.Context, workspace, dbUID, planSlug, idempotency string) (api.DatabaseOperationResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ResizeDatabase", ctx, workspace, dbUID, planSlug, idempotency)
+	ret0, _ := ret[0].(api.DatabaseOperationResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ResizeDatabase indicates an expected call of ResizeDatabase.
+func (mr *MockClientAPIMockRecorder) ResizeDatabase(ctx, workspace, dbUID, planSlug, idempotency any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResizeDatabase", reflect.TypeOf((*MockClientAPI)(nil).ResizeDatabase), ctx, workspace, dbUID, planSlug, idempotency)
 }
 
 // RestartDeployment mocks base method.

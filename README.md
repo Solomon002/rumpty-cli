@@ -120,6 +120,7 @@ Add `--watch` to keep syncing as files change, or `--daemon` to do the same in a
 | `db rm` | Delete a managed database (asks for confirmation) |
 | `db info` | Show a database and its connection details (`--show-password` reveals the password) |
 | `db query` | Run a read-only SQL query or Redis command and print the result as a table (supports `-o json`; `--redis-db` picks the Redis database) |
+| `db resize` | Move a database to another plan of the same engine (asks to confirm; `--yes` skips it) |
 | `db snapshot ls` | List a database's snapshots (supports `-o json`) |
 | `db snapshot create` | Take a snapshot of a database and wait until it is ready (`--name` to set the name) |
 | `db snapshot restore` | Restore a database from a snapshot, replacing its data (asks to confirm; `--yes` skips it) |
