@@ -75,6 +75,7 @@ type ClientAPI interface {
 	ListInvoices(ctx context.Context) ([]Invoice, error)
 	GetWallet(ctx context.Context) (Wallet, error)
 	GetBillingSummary(ctx context.Context) (BillingSummary, error)
+	ListAuditLogs(ctx context.Context, q *AuditLogQuery) ([]AuditLogEntry, error)
 	AddSSHKey(ctx context.Context, workspace string, req AddSSHKeyRequest) (SSHKey, error)
 	ListSSHKeys(ctx context.Context, workspace string) ([]SSHKey, error)
 	DeleteSSHKey(ctx context.Context, workspace, uid string) error
