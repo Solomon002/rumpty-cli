@@ -102,6 +102,7 @@ Add `--watch` to keep syncing as files change, or `--daemon` to do the same in a
 | `exec` | Run a non-interactive command on a VM |
 | `expose` / `unexpose` | Add or remove a public URL for a VM service |
 | `vm` | Manage workspace VMs: `ls`, `get`, `metrics` (supports `-o json`), `create`, `start`, `stop`, `reboot`, `delete` (asks you to type the VM name; `--yes` skips), `snapshot ls`, `snapshot create` (waits until ready), `snapshot rm` (asks first; `--yes` skips) |
+| `vm snapshot restore <vm> <snapshot>` | Restore a VM's disk in place and wait for it to finish. Prompts for confirmation. Pass `--yes` to skip the prompt or run without a terminal. |
 | `vm domain ls` | List a VM's custom domains and their verification status (supports `-o json`) |
 | `vm domain add` | Add a custom domain to a VM and print the DNS records to create (supports `-o json`) |
 | `vm domain verify` | Check a custom domain's DNS and put it live; lists the missing records if not ready |
