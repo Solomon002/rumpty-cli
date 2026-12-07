@@ -89,6 +89,7 @@ func NewRoot(rt *app.Runtime) *cobra.Command {
 		newSSHCmd(rt),
 		newExecCmd(rt),
 		newCopyCmd(rt),
+		newPortForwardCmd(rt),
 		newSyncCmd(rt),
 		newLoadBalancersCmd(rt),
 		newMCPCmd(rt),
