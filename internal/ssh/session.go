@@ -41,10 +41,18 @@ type Options struct {
 	Command      []string
 	AllocateTTY  bool
 	Stdin        io.Reader
+	// Forwards makes the connection only forward ports, with no shell or command.
+	Forwards []Forward
+	// OnReady is called once the forwarded ports are listening.
+	OnReady func()
 }
 
 func (o *Options) Interactive() bool {
 	return o == nil || len(o.Command) == 0
+}
+
+func (o *Options) forwarding() bool {
+	return o != nil && len(o.Forwards) > 0
 }
 
 func Open(ctx context.Context, rt *app.Runtime, ref string, opts *Options) error {
@@ -84,6 +92,9 @@ func connect(ctx context.Context, rt *app.Runtime, vmRef string, opts *Options) 
 }
 
 func prepareStatus(vmRef string, opts *Options) string {
+	if opts.forwarding() {
+		return fmt.Sprintf("Preparing port forwarding to %s", vmRef)
+	}
 	if opts != nil && len(opts.Command) > 0 {
 		return fmt.Sprintf("Preparing remote command for %s", vmRef)
 	}
@@ -91,6 +102,9 @@ func prepareStatus(vmRef string, opts *Options) string {
 }
 
 func openStatus(username string, opts *Options) string {
+	if opts.forwarding() {
+		return fmt.Sprintf("Connecting as %s", username)
+	}
 	if opts != nil && len(opts.Command) > 0 {
 		return fmt.Sprintf("Running remote command as %s", username)
 	}
@@ -177,6 +191,10 @@ func Dial(ctx context.Context, session *api.CertResponse, key KeyPair, opts *Opt
 
 	proxyCommand := buildProxyCommand(sshBin, session, keyPath, certPath, opts != nil && opts.Debug)
 	args := buildSSHArgs(proxyCommand, session, opts)
+	if opts.forwarding() {
+		stopSpinner(spin) // before ssh can ask for a passphrase
+		return runForward(ctx, sshBin, args, session, opts)
+	}
 
 	cmd := exec.CommandContext(ctx, sshBin, args...)
 	if opts.Interactive() {

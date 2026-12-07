@@ -100,6 +100,7 @@ Add `--watch` to keep syncing as files change, or `--daemon` to do the same in a
 | `sync` | Sync a local folder to a bucket in object storage |
 | `copy` (alias `cp`) | Copy files between your machine and a VM |
 | `exec` | Run a non-interactive command on a VM |
+| `port-forward` | Forward local ports to a VM until Ctrl-C, for databases or dev servers that are not public (`<local>:<remote>`, several allowed) |
 | `expose` / `unexpose` | Add or remove a public URL for a VM service |
 | `vm` | Manage workspace VMs: `ls`, `get`, `metrics` (supports `-o json`), `create`, `start`, `stop`, `reboot`, `delete` (asks you to type the VM name; `--yes` skips), `snapshot ls`, `snapshot create` (waits until ready), `snapshot rm` (asks first; `--yes` skips) |
 | `vm snapshot restore <vm> <snapshot>` | Restore a VM's disk in place and wait for it to finish. Prompts for confirmation. Pass `--yes` to skip the prompt or run without a terminal. |

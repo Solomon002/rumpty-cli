@@ -35,14 +35,22 @@ func buildProxyCommand(sshBin string, session *api.CertResponse, keyPath, certPa
 func buildSSHArgs(proxyCommand string, session *api.CertResponse, opts *Options) []string {
 	debug := opts != nil && opts.Debug
 	args := []string{"-o", "ProxyCommand=" + proxyCommand, "-o", "CheckHostIP=no"}
-	args = append(args, quietSSHOptions(debug)...)
+	if opts.forwarding() && !debug {
+		// ssh reports a connection the VM refused only at this level.
+		args = append(args, "-o", "LogLevel=INFO")
+	} else {
+		args = append(args, quietSSHOptions(debug)...)
+	}
 	args = append(args, hostKeyOptions()...)
 	if debug {
 		args = append(args, "-vvv")
 	}
-	if opts.Interactive() {
+	switch {
+	case opts.forwarding():
+		args = append(args, forwardArgs(opts.Forwards)...)
+	case opts.Interactive():
 		args = append(args, "-o", "RequestTTY=yes")
-	} else {
+	default:
 		args = append(args, "-T", "-o", "BatchMode=yes")
 		if opts != nil && opts.AllocateTTY {
 			args = append(args, "-t")
