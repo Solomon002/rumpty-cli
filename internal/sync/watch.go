@@ -91,6 +91,11 @@ func Watch(ctx context.Context, rt *app.Runtime, opts *Options) error {
 }
 
 func addWatchesRecursive(watcher *fsnotify.Watcher, root string) error {
+	// Like ScanLocal, follow root when it is a symlink.
+	root, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		return err
+	}
 	return filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil || !d.IsDir() {
 			return nil
