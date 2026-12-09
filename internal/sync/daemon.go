@@ -131,7 +131,7 @@ func SpawnDaemon(rt *app.Runtime, opts *Options) error {
 		return err
 	}
 	id := daemonID(localRoot, opts.BucketName, opts.Prefix)
-	if state, err := readState(id); err == nil && processAlive(state.PID) {
+	if state, err := readState(id); err == nil && daemonRunning(state.PID) {
 		return fmt.Errorf("a sync daemon for %s is already running (pid %d); run %q first",
 			opts.LocalPath, state.PID, "rumpty sync stop "+opts.LocalPath)
 	}
@@ -187,6 +187,17 @@ func SpawnDaemon(rt *app.Runtime, opts *Options) error {
 	return nil
 }
 
+// daemonRunFlag is the hidden flag the daemon child process is started with.
+const daemonRunFlag = "--daemon-run"
+
+// daemonRunning reports whether pid is a live sync daemon. A record left by a
+// daemon that died without cleaning up (after a reboot or a crash) can name a
+// pid that another program now has; that program is not a daemon, so it must
+// not be reported as running or stopped.
+func daemonRunning(pid int) bool {
+	return processAlive(pid) && isSyncDaemon(pid)
+}
+
 func daemonChildArgs(rt *app.Runtime, localRoot string, opts *Options) []string {
 	bucketArg := opts.BucketName
 	if opts.Prefix != "" {
@@ -196,7 +207,7 @@ func daemonChildArgs(rt *app.Runtime, localRoot string, opts *Options) []string 
 		"--ws", rt.Config.Workspace,
 		"--api-url", rt.Config.APIURL,
 		"sync", localRoot, bucketArg,
-		"--daemon-run",
+		daemonRunFlag,
 	}
 	if opts.Delete {
 		args = append(args, "--delete")
@@ -309,7 +320,7 @@ func StatusDaemons(rt *app.Runtime, format term.OutputFormat) error {
 	table := term.NewTable(w, "PATH", "BUCKET", "STATUS", "PID", "LAST SYNC", "LAST ERROR")
 	for _, state := range states {
 		status, pid := "stopped", "—"
-		if processAlive(state.PID) {
+		if daemonRunning(state.PID) {
 			status = "running"
 			pid = fmt.Sprintf("%d", state.PID)
 		}
@@ -359,7 +370,7 @@ func StopDaemons(rt *app.Runtime, target string, all bool) error {
 	}
 
 	for _, state := range matched {
-		if processAlive(state.PID) {
+		if daemonRunning(state.PID) {
 			if err := terminateProcess(state.PID); err != nil {
 				return fmt.Errorf("stop daemon pid %d: %w", state.PID, err)
 			}
