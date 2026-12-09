@@ -75,9 +75,12 @@ func downloadTarget(localPath, key string) (string, error) {
 	if !isDir {
 		return localPath, nil
 	}
+	// path.Base only splits on "/", but Windows also treats "\" as a folder
+	// separator, so a key such as `a\..\..\evil.exe` could be written outside
+	// the folder. Refuse any name that still holds a separator on any system.
 	name := path.Base(key)
-	if name == "." || name == "/" || name == ".." {
-		return "", fmt.Errorf("cannot pick a file name for %q; give the file name after the folder", key)
+	if name == "." || name == ".." || name == "/" || strings.ContainsAny(name, `/\`) || name != filepath.Base(name) {
+		return "", fmt.Errorf("cannot pick a safe file name for %q; give the file name after the folder", key)
 	}
 	return filepath.Join(localPath, name), nil
 }
