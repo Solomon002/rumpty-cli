@@ -153,8 +153,9 @@ func newBucketCpCmd(rt *app.Runtime) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "cp <bucket>/<key> <local> | cp <local> <bucket>/<key>",
 		Short: "Download or upload one object",
-		Long:  "Download one object from a bucket to a local file, or upload one local file to a bucket. The direction is detected from whether the first argument is an existing local file. Uploads cannot request an exact key: the API appends a short unique suffix, and the final key is printed.",
+		Long:  "Download one object from a bucket to a local file or into a folder, or upload one local file to a bucket. When the download target is a folder, the object is saved in it under its own file name. The direction is detected from whether the first argument is an existing local file. Uploads cannot request an exact key: the API appends a short unique suffix, and the final key is printed.",
 		Example: `  rumpty bucket cp assets/reports/2026/report.pdf ./report.pdf
+  rumpty bucket cp assets/reports/2026/report.pdf ./downloads/
   rumpty bucket cp ./report.pdf assets/reports/`,
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
