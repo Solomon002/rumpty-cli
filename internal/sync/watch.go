@@ -38,7 +38,7 @@ func Watch(ctx context.Context, rt *app.Runtime, opts *Options) error {
 	if s.singleKey != "" {
 		err = watcher.Add(s.localRoot)
 	} else {
-		err = addWatchesRecursive(watcher, s.localRoot)
+		err = addWatchesForRoot(watcher, s.localRoot)
 	}
 	if err != nil {
 		return err
@@ -90,6 +90,18 @@ func Watch(ctx context.Context, rt *app.Runtime, opts *Options) error {
 	}
 }
 
+// addWatchesForRoot watches the synced folder. Like ScanLocal it follows root
+// once when it is a symlink; addWatchesRecursive then skips symlinks below it.
+func addWatchesForRoot(watcher *fsnotify.Watcher, root string) error {
+	root, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		return err
+	}
+	return addWatchesRecursive(watcher, root)
+}
+
+// addWatchesRecursive watches root and the folders below it. It does not
+// follow symlinks, so a link created inside the folder is not watched.
 func addWatchesRecursive(watcher *fsnotify.Watcher, root string) error {
 	return filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil || !d.IsDir() {
