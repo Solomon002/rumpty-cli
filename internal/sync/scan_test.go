@@ -52,12 +52,43 @@ func TestScanLocalBrokenSymlinkRoot(t *testing.T) {
 	require.Error(t, err)
 }
 
-func TestAddWatchesSymlinkedRoot(t *testing.T) {
+func TestAddWatchesForRootSymlinkedRoot(t *testing.T) {
 	_, link := linkedDir(t)
 	watcher, err := fsnotify.NewWatcher()
 	require.NoError(t, err)
 	defer watcher.Close()
 
-	require.NoError(t, addWatchesRecursive(watcher, link))
+	require.NoError(t, addWatchesForRoot(watcher, link))
 	assert.Len(t, watcher.WatchList(), 2)
+}
+
+func TestAddWatchesForRootBrokenSymlink(t *testing.T) {
+	target, link := linkedDir(t)
+	require.NoError(t, os.RemoveAll(target))
+	watcher, err := fsnotify.NewWatcher()
+	require.NoError(t, err)
+	defer watcher.Close()
+
+	require.Error(t, addWatchesForRoot(watcher, link))
+}
+
+// A folder that appears inside the synced one is added with
+// addWatchesRecursive; a symlink there must not pull in its target.
+func TestAddWatchesRecursiveSkipsSymlinks(t *testing.T) {
+	target, _ := linkedDir(t)
+	outside, _ := linkedDir(t) // a separate folder with a nested folder
+	require.NoError(t, os.Symlink(outside, filepath.Join(target, "dir-link")))
+	watcher, err := fsnotify.NewWatcher()
+	require.NoError(t, err)
+	defer watcher.Close()
+
+	require.NoError(t, addWatchesRecursive(watcher, target))
+	assert.ElementsMatch(t, []string{target, filepath.Join(target, "nested")}, watcher.WatchList())
+
+	// Called on the link itself, as for a link that just appeared, it adds nothing.
+	other, err := fsnotify.NewWatcher()
+	require.NoError(t, err)
+	defer other.Close()
+	require.NoError(t, addWatchesRecursive(other, filepath.Join(target, "dir-link")))
+	assert.Empty(t, other.WatchList())
 }
