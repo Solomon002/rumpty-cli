@@ -6,10 +6,16 @@ import (
 )
 
 // ScanLocal walks root and returns regular files keyed by slash-separated
-// relative path. Symlinks are skipped.
+// relative path. Symlinks inside root are skipped; root itself may be one.
 func ScanLocal(root string) (map[string]FileInfo, error) {
+	// WalkDir does not follow a symlinked root, which would look like an
+	// empty folder and let --delete remove everything in the bucket.
+	root, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		return nil, err
+	}
 	files := make(map[string]FileInfo)
-	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
