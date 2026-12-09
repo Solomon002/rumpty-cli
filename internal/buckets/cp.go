@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -14,7 +15,7 @@ import (
 	"github.com/cloverworks-hq/rumpty-cli/internal/term"
 )
 
-// Cp downloads one object from a bucket to a local file.
+// Cp downloads one object from a bucket to a local file, or into a folder.
 func Cp(ctx context.Context, rt *app.Runtime, source, localPath string) error {
 	w := rt.ErrOut()
 	workspace := strings.TrimSpace(rt.Config.Workspace)
@@ -46,19 +47,42 @@ func Cp(ctx context.Context, rt *app.Runtime, source, localPath string) error {
 		return err
 	}
 
+	dest, err := downloadTarget(localPath, target.Key)
+	if err != nil {
+		return err
+	}
 	spin = term.StartLoading(w, "Downloading "+target.Key)
-	n, err := downloadFile(ctx, urlResult.ReadURL, localPath)
+	n, err := downloadFile(ctx, urlResult.ReadURL, dest)
 	spin.Stop()
 	if err != nil {
 		return err
 	}
 
-	line := fmt.Sprintf("Downloaded %s (%s) to %s", target.Key, term.Bytes(n), localPath)
+	line := fmt.Sprintf("Downloaded %s (%s) to %s", target.Key, term.Bytes(n), dest)
 	if urlResult.IsSigned && urlResult.ExpiresAt != "" {
 		line += fmt.Sprintf("; the link stays valid until %s", urlResult.ExpiresAt)
 	}
 	fmt.Fprintln(rt.Streams.Out, term.Success(rt.Streams.Out, line))
 	return nil
+}
+
+// downloadTarget returns the file to write. When localPath is a folder (one
+// that exists, or one named with a trailing slash) the object is saved in it
+// under the last part of its key; otherwise localPath is the file itself.
+func downloadTarget(localPath, key string) (string, error) {
+	info, err := os.Stat(localPath)
+	isDir := (err == nil && info.IsDir()) || strings.HasSuffix(localPath, "/") || strings.HasSuffix(localPath, string(filepath.Separator))
+	if !isDir {
+		return localPath, nil
+	}
+	// path.Base only splits on "/", but Windows also treats "\" as a folder
+	// separator, so a key such as `a\..\..\evil.exe` could be written outside
+	// the folder. Refuse any name that still holds a separator on any system.
+	name := path.Base(key)
+	if name == "." || name == ".." || name == "/" || strings.ContainsAny(name, `/\`) || name != filepath.Base(name) {
+		return "", fmt.Errorf("cannot pick a safe file name for %q; give the file name after the folder", key)
+	}
+	return filepath.Join(localPath, name), nil
 }
 
 func downloadFile(ctx context.Context, readURL, localPath string) (int64, error) {
