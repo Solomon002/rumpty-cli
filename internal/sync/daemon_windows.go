@@ -34,6 +34,10 @@ func processAlive(pid int) bool {
 	return code == uint32(windows.STATUS_PENDING)
 }
 
+// isSyncDaemon cannot tell a sync daemon from another program here, so it
+// answers true, as processAlive alone does.
+func isSyncDaemon(int) bool { return true }
+
 // Windows has no SIGTERM; both stop paths end the process directly.
 func terminateProcess(pid int) error {
 	proc, err := os.FindProcess(pid)
